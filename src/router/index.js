@@ -48,7 +48,13 @@ const routes = [
     path: '/assistir/:id',
     name: 'Assistir',
     component: () => import('../views/PaginaFilme.vue')
-}
+  },
+
+  {
+    path: '/abrir/:id',
+    name: 'Abrir',
+    component: () => import('../views/PáginaProd.vue')
+  }
 ]
 
 const router = createRouter({

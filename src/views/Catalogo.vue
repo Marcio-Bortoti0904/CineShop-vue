@@ -17,20 +17,20 @@
       @click.self="fecharModal"
     >
     <div class="perfil-box">
-    <button
-      class="fechar"
-      @click="fecharModal"
-    >
-      X
-    </button>
+      <button
+        class="fechar"
+        @click="fecharModal"
+      >
+        X
+      </button>
 
-    <Login_perfil
-      :modal-tipo="modalTipo"
-      :login-dados="loginDados"
-      :usuario="usuario"
-      @entrar="entrar"
-      @sair="sair"
-    />
+      <Login_perfil
+        :modal-tipo="modalTipo"
+        :login-dados="loginDados"
+        :usuario="usuario"
+        @entrar="entrar"
+        @sair="sair"
+      />
   </div>
 </div>
   </header>

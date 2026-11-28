@@ -1,49 +1,57 @@
 <template>
   <main class="conteudo-filmes">
     <section class="filme-container">
-    <div class="conteudo">
-      <img
-        :src="filme.imagem"
-        :alt="filme.nome"
-      >
-    </div>
-    <div class="conteudo">
-
-      <h2>{{ filme.titulo }}</h2>
-
-      <div class="informacoes">
-        <span>{{ filme.ano }}</span>
-        <span>{{ filme.genero }}</span>
-        <span>{{ filme.duracao }}</span>
+      <!-- Poster do filme -->
+      <div class="poster-container">
+        <img
+          :src="filme.imagem"
+          :alt="`Pôster de ${filme.nome}`"
+          class="poster"
+        >
       </div>
 
-      <p class="descricao">
-        <strong>Diretor:</strong>
-        {{ filme.diretor }}
-      </p>
+      <!-- Informações do filme -->
+      <div class="filme-conteudo">
+        <img
+        v-if="filme.logo"
+        :src="filme.logo"
+        :alt="`Logo de ${filme.nome}`"
+        :title="`${filme.nome}`"
+        class="logo"
+        >
 
-      <p class="descricao">
-        <strong>Sinopse:</strong>
-        {{ filme.sinopse }}
-      </p>
+        <div class="informacoes">
+          <span>{{ filme.ano }}</span>
+          <span>{{ filme.genero }}</span>
+          <span>{{ filme.duracao }}</span>
+        </div>
 
-      <p class="descricao">
-        <strong>Lançamento:</strong>
-        {{ filme.lancamento }}
-      </p>
+        <div class="descricao-superior">
+          <p class="descricao">
+            <strong>Diretor:</strong>
+            {{ filme.diretor }}
+          </p>
 
-      <!-- Emite um evento para o componente principal -->
-      <button @click="$emit('assistir')">
-        ▶ Assistir filme
-      </button>
+          <p class="descricao">
+            <strong>Sinopse:</strong>
+            {{ filme.sinopse }}
+          </p>
+          </div>
+          <!-- Avisa o componente pai que o usuário deseja assistir -->
+          <button
+            type="button"
+            @click="$emit('assistir')"
+          >
+            ▶ Assistir <strong>{{ filme.tipo }}</strong>
+          </button>
+      </div>
+  
+    </section>
 
-    </div>
-  </section>
   </main>
 </template>
 
 <script setup>
-// Recebe os dados do filme enviados pela página principal.
 defineProps({
   filme: {
     type: Object,
@@ -51,58 +59,83 @@ defineProps({
   }
 })
 
-// Informa ao componente principal que o botão foi clicado.
 defineEmits(['assistir'])
 </script>
 
 <style scoped>
+.conteudo-filmes {
+  box-sizing: border-box;
+
+  overflow-x: hidden;
+  padding: 20px;
+}
+
 .filme-container {
   display: flex;
   align-items: center;
+  gap: 40px;
 
-  padding: 10px 5% 70px;
+  width: 100%;
+  min-height: 550px;
 
-  background-image:
-    linear-gradient(
-      to right,
-      #141414 5%,
-      rgba(20, 20, 20, 0.8) 40%,
-      rgba(20, 20, 20, 0.2) 100%
-    ),
-    linear-gradient(
-      to top,
-      #141414 0%,
-      transparent 40%
-    ),
-    url('/imagens/titanic.jpg');
+  padding: 50px 5%;
 
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  box-sizing: border-box;
+  margin-bottom: 15px;
+  margin-top: 15px;
+
+  border: 4px solid #0d0b14;
+    background: rgb(0, 2, 22);
+  box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.6);
 }
 
-.conteudo {
+/* Poster */
+.poster {
+  display: block;
+
+  width: 300px;
+  height: 400px;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.poster-container {
+  flex-shrink: 0;
+}
+
+.logo {
+  display: block;
+
+  width: 500px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Informações */
+.filme-conteudo {
   max-width: 600px;
-}
-
-.conteudo h2 {
-  font-size: 55px;
-  margin-bottom: 20px;
+  min-width: 0;
+  width: 100%;
+  color: white;
 }
 
 .informacoes {
   display: flex;
-  gap: 20px;
-  margin-bottom: 25px;
+  flex-wrap: wrap;
+  gap: 15px;
 
-  color: #cccccc;
-  font-size: 14px;
+  margin-bottom: 25px;
+  margin-top: 20px;
+
+  color: #ffffff;
+  font-size: 15px;
+  font-family: 'MinhaFonte', cursive;
 }
 
-.descricao {
-  font-size: 16px;
+.descricao-superior {
+  font-size: 18px;
   line-height: 1.7;
-  margin-bottom: 15px;
   color: #eeeeee;
 }
 
@@ -110,8 +143,15 @@ defineEmits(['assistir'])
   color: white;
 }
 
+.descricao {
+  margin: 0 0 15px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* Botão */
 button {
-  background: #e50914;
+  background: #f80a16;
   color: white;
 
   border: none;
@@ -133,20 +173,31 @@ button:hover {
   transform: scale(1.05);
 }
 
+button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+
 /* Responsividade */
 @media (max-width: 600px) {
+
   .filme-container {
-    min-height: 600px;
-    padding: 120px 20px 50px;
-    background-position: center;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 25px;
+    padding: 50px 20px;
   }
 
-  .conteudo h2 {
-    font-size: 35px;
+  .poster {
+    width: 200px;
+    height: 280px;
+  }
+
+  .logo {
+    width: 350px;
   }
 
   .informacoes {
-    flex-wrap: wrap;
     gap: 10px;
   }
 

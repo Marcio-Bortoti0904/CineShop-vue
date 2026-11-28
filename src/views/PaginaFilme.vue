@@ -49,7 +49,6 @@ const playerRef = ref(null)
 
 // Abre o filme.
 async function assistirFilme() {
-
   // Verifica se o filme pode ser reproduzido.
   if (!dadosFilme.value?.disponivel) {
     alert('Este filme ainda não está disponível.')

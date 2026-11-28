@@ -15,12 +15,21 @@
     <Logo />
 </div>
     <!-- PESQUISA -->
-    <Busca />
+    <Busca 
+      :model-value="busca"
+      placeholder="Buscar na CineShop..."
+      @update:model-value="emit('atualizar-busca', $event)"
+    />
     
     <div class="right">
-      <button class="btn gold" @click="$emit('abrir-carrinho')">
-        🛒 {{ quantidadeCarrinho }}
+      <button
+        class="botao-carrinho"
+        type="button"
+        @click="$emit('abrirCarrinho')"
+      >
+        🛒
       </button>
+
       <!-- AVATAR E IDENTIFICAÇÃO -->
        <Perfil
        :usuario="usuario"
@@ -40,7 +49,6 @@ import Menu from '../objetos/Menu.vue'
 import Busca from '../objetos/busca.vue'
 import Perfil from '../objetos/avatar-bot.vue'
 import Logo from '../objetos/logo.vue'
-
 // ESTADO DO MENU
 const menuAberto = ref(false)
 
@@ -53,7 +61,10 @@ defineProps({
 })
 
 // EVENTO ENVIADO PARA A PÁGINA PRINCIPAL
-defineEmits(['abrirPerfil'])
+defineEmits([
+  'abrirPerfil',
+  'abrirCarrinho'
+])
 </script>
 
 <style scoped>
@@ -61,6 +72,19 @@ defineEmits(['abrirPerfil'])
   display: flex;
   align-items: center;
   gap: 15px;
+}
+
+.botao-carrinho {
+  background: #F4C20D;
+  color: #0D1220;
+  border: 3px solid #0D1220;
+  padding: 8px 12px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.botao-carrinho:hover {
+  background: #27C3D3;
 }
 
 .right {

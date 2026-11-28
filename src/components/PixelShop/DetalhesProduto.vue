@@ -1,6 +1,5 @@
 <template>
   <div v-if="produto">
-
     <div class="det">
       <div>
         <div class="ph">

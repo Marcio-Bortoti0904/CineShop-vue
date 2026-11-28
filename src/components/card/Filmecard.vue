@@ -38,6 +38,7 @@ defineProps({
 .filme {
   overflow: hidden;
   transition: transform 0.3s;
+  cursor: pointer;
 }
 
 .filme-link {

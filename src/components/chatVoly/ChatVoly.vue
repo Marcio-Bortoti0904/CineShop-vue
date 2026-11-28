@@ -1,12 +1,8 @@
-
 <template>
   <section class="chat-area">
-
     <div class="chat-window">
-
       <!-- Lista de mensagens -->
       <div class="messages-list" ref="messagesContainer">
-
         <!-- Percorre a lista de mensagens -->
         <MensagemChat
           v-for="(msg, index) in messages"
@@ -71,7 +67,6 @@
       </form>
 
     </div>
-
   </section>
 </template>
 

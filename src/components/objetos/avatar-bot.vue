@@ -21,12 +21,10 @@ defineProps({
     default: null
   }
 })
-
 defineEmits(['abrir'])
 </script>
 
 <style scoped>
-@import url('/src/css/avatar-bot.css');
 .user {
   display: flex;
   align-items: center;
@@ -43,7 +41,7 @@ defineEmits(['abrir'])
   width: 42px;
   height: 42px;
 
-  background: #F28BA8;
+  background: #bb0000;
   border: 4px solid #0D1220;
 
   display: grid;

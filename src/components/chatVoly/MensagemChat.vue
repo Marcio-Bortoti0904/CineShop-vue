@@ -1,4 +1,3 @@
-
 <template>
   <div :class="['message-bubble', mensagem.sender]">
 

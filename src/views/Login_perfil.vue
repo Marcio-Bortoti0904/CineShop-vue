@@ -66,14 +66,14 @@
     </label>
 
     <button class="btn entrar" @click="$emit('entrar')">
-      {{ loginDados.modo === 'cadastro' ? 'CRIAR CONTA' : 'ENTRAR' }}
+      <h1>{{ loginDados.modo === 'cadastro' ? 'CRIAR CONTA' : 'ENTRAR' }}</h1>
     </button>
 
     <button
       class="btn"
       @click="loginDados.modo = loginDados.modo === 'cadastro' ? 'entrar' : 'cadastro'"
     >
-      {{ loginDados.modo === 'cadastro' ? 'JÁ TENHO CONTA' : 'CRIAR UMA CONTA' }}
+      <h1>{{ loginDados.modo === 'cadastro' ? 'JÁ TENHO CONTA' : 'CRIAR UMA CONTA' }}</h1>
     </button>
   </div>
 
@@ -115,6 +115,8 @@ defineEmits(['entrar', 'sair'])
 </script>
 
 <style scoped>
+@import url('/src/css/base.css');
+@import url('../css/avatar-bot.css');
 .login-conteudo {
   display: flex;
   flex-direction: column;
@@ -138,7 +140,7 @@ defineEmits(['entrar', 'sair'])
 }
 
 .f label {
-  font-size: 10px;
+  font-size: 15px;
 }
 
 .f input {
