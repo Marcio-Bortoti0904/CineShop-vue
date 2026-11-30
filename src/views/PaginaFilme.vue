@@ -1,57 +1,82 @@
 <template>
   <main class="pagina-filme">
     <Header />
-    <DestaqueFilme
-      v-if="dadosFilme"
-      :filme="dadosFilme"
-      @assistir="assistirFilme"
-    />
 
-    <PlayerFilme
-      v-if="playerVisivel && dadosFilme"
-      ref="playerRef"
-      :archive-id="dadosFilme.archiveId"
-    />
+    <p v-if="carregando">
+      Carregando filme...
+    </p>
 
-    <p v-if="!dadosFilme">
+    <p v-else-if="erro">
+      {{ erro }}
+    </p>
+
+    <template v-else-if="dadosFilme">
+      <DestaqueFilme
+        :filme="dadosFilme"
+        @assistir="assistirFilme"
+      />
+
+      <PlayerFilme
+        v-if="playerVisivel"
+        ref="playerRef"
+        :archive-id="dadosFilme.archive_id ?? dadosFilme.archiveId"
+      />
+    </template>
+
+    <p v-else>
       Filme não encontrado.
     </p>
   </main>
 </template>
 
-
 <script setup>
-import { ref, computed, nextTick } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
+
 import { useRoute } from 'vue-router'
 
-import { filmes } from '../data/filmes.js'
+import { api } from '../api.js'
 
 import Header from '../components/cabecalho/Header.vue'
 import DestaqueFilme from '../components/streaming/DestaqueFilme.vue'
 import PlayerFilme from '../components/streaming/PlayerFilme.vue'
 
-// Acessa os parâmetros da rota.
 const route = useRoute()
 
-// Localiza o filme selecionado no catálogo.
-const dadosFilme = computed(() => {
+const dadosFilme = ref(null)
+const carregando = ref(true)
+const erro = ref('')
 
-  return filmes.find(
-    filme => filme.id === Number(route.params.id)
-  )
-
-})
-
-// Controla o player.
 const playerVisivel = ref(false)
-
 const playerRef = ref(null)
 
-// Abre o filme.
+async function carregarFilme() {
+  carregando.value = true
+  erro.value = ''
+  dadosFilme.value = null
+
+  try {
+    const id = Number(route.params.id)
+
+    if (!Number.isInteger(id) || id < 1) {
+      throw new Error('Identificador de filme inválido.')
+    }
+
+    dadosFilme.value = await api(`/filmes/${id}`)
+
+  } catch (e) {
+    console.error('Erro ao carregar filme:', e)
+    erro.value = e.message || 'Não foi possível carregar o filme.'
+  } finally {
+    carregando.value = false
+  }
+}
+
 async function assistirFilme() {
-  // Verifica se o filme pode ser reproduzido.
-  if (!dadosFilme.value?.disponivel) {
-    alert('Este filme ainda não está disponível.')
+  const archiveId = dadosFilme.value?.archive_id ??
+                   dadosFilme.value?.archiveId
+
+  if (!archiveId) {
+    alert('Este filme ainda não possui um vídeo cadastrado.')
     return
   }
 
@@ -61,18 +86,16 @@ async function assistirFilme() {
 
   playerRef.value?.rolarAtePlayer()
 }
+
+onMounted(carregarFilme)
 </script>
 
-
 <style scoped>
+@import url('../css/base.css');
+
 .pagina-filme {
   min-height: 100vh;
-
-  background: #141414;
   color: white;
-
-  font-family: Arial, sans-serif;
-
   position: relative;
 }
 </style>

@@ -83,9 +83,8 @@
                 />
               </PassadorHorizontal>
             </div>
-            <span class="fumaca fumaca-esquerda" aria-hidden="true"></span>
-            <span class="fumaca fumaca-direita" aria-hidden="true"></span>
           </div>
+          
           <h1>➣ Novos produtos</h1>
           <div ref="listaProdutos" class="filmes">
             <PassadorHorizontal>
@@ -311,86 +310,235 @@
                   </PassadorHorizontal>
                 </div>
             </div>
-    <section class="convite-page">
-      <form>
-        <p>Quer assistir ou comprar? Informe seu email para começar a usar o CineShop.</p>
-        <div>
-          <input 
-            type="email" 
-            placeholder="E-mail" 
-            required
-          >
-        </div>
-      </form>
-      <RouterLink to="/home">
-          Home
-        </RouterLink>
-    </section>
+    
   </section> 
   </main>
 </template>
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { api } from '../api.js'
 import { cadastroTemporario } from '../data/cadastroTemporario.js'
 
-import PassadorHorizontal from '../components/objetos/PassadorHorizontal.vue';
+import PassadorHorizontal from '../components/objetos/PassadorHorizontal.vue'
 import FilmeCard from '../components/card/Filmecard.vue'
 import ProdutoCard from '../components/card/Produtocard.vue'
-import { filmes } from '../data/filmes.js'
-import { produtos } from '../data/produtos.js'
-
-onMounted(() => {
-  document.title = 'CineShop - Respondendo as necessidades'
-})
-const cont = [...filmes].sort(() => Math.random() - 0.5)
-
-const lancamentos = cont.filter(filme => filme.lancamento?.includes('2026'));
-const acao = cont.filter(filme => filme.genero?.includes('Ação') && filme.tipo ==='filme');
-const romance = cont.filter(filme => filme.genero?.includes('Romance') && filme.tipo ==='filme');
-const ficcao_cient = cont.filter(filme => filme.genero?.includes('Ficção Científica') && filme.tipo ==='filme');
-const fantasia = cont.filter(filme => filme.genero?.includes('Fantasia') && filme.tipo ==='filme');
-const terror = cont.filter(filme => filme.genero?.includes('Terror') && filme.tipo ==='filme');
-const comedia = cont.filter(filme => filme.genero?.includes('Comédia') && filme.tipo ==='filme');
-const animacao = cont.filter(filme => filme.genero?.includes('Animação') && filme.tipo ==='filme');
-const suspense = cont.filter(filme => filme.tipo === 'filme' && (filme.genero?.includes('Suspense') || filme.genero?.includes('Mistério')));
-const drama = cont.filter(filme => filme.tipo === 'filme' && (filme.genero?.includes('Drama')));
-const aventura = cont.filter(filme => filme.tipo === 'filme' && (filme.genero?.includes('Aventura')));
-const documentario = cont.filter(filme => filme.tipo === 'filme' && (filme.genero?.includes('Documentário')));
-const Musical = cont.filter(filme => filme.tipo === 'filme' && (filme.genero?.includes('Musical')));
-const guerra = cont.filter(filme => filme.tipo === 'filme' && (filme.genero?.includes('Guerra')));
-const crime = cont.filter(filme => filme.tipo === 'filme' && (filme.genero?.includes('Crime')));
-const heroi = cont.filter(filme => filme.tipo === 'filme' && (filme.genero?.includes('Super-herói')));
-const anime = cont.filter(filme => filme.tipo === 'filme' && (filme.genero?.includes('Anime')));
-const infantil = cont.filter(filme => filme.tipo === 'filme' && (filme.genero?.includes('Infantil')));
-
-const series = cont.filter(filme => filme.tipo === 'serie');
 
 const router = useRouter()
 
-const listaFilmes = ref(null);
-const listaProdutos = ref(null);
-const modo = ref('login')
+// DADOS DO CATÁLOGO
+const catalogo = ref([])
+const produtos = ref([])
 
+const listaFilmes = ref(null)
+const listaProdutos = ref(null)
+
+const animacao = computed(() =>
+  filtrarPorGenero('Animação').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+// ACESSO
+const modo = ref('login')
 const email = ref('')
 const senha = ref('')
 const mensagem = ref('')
 
-function realizarAcao() {
-    mensagem.value = ''
+// NORMALIZAÇÃO DOS GÊNEROS
+function normalizar(texto) {
+  return String(texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+}
 
-    if (modo.value === 'cadastro') {
-        cadastroTemporario.email = email.value
-        cadastroTemporario.senha = senha.value
+function filtrarPorGenero(genero) {
+  return catalogo.value.filter(filme => {
+    const generos = filme.genero || filme.generos || []
 
-        router.push('/finalizarcadastro')
-        return
+    return Array.isArray(generos)
+      ? generos.some(item =>
+          normalizar(item).includes(normalizar(genero))
+        )
+      : normalizar(generos).includes(normalizar(genero))
+  })
+}
+
+// LANÇAMENTOS
+const lancamentos = computed(() =>
+  catalogo.value.filter(filme =>
+    String(filme.lancamento || '').includes('2026')
+  )
+)
+
+// CATEGORIAS
+const acao = computed(() =>
+  filtrarPorGenero('Ação').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const series = computed(() =>
+  catalogo.value.filter(filme =>
+    filme.tipo === 'serie'
+  )
+)
+
+const ficcao_cient = computed(() =>
+  filtrarPorGenero('Ficção científica').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const fantasia = computed(() =>
+  filtrarPorGenero('Fantasia').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const comedia = computed(() =>
+  filtrarPorGenero('Comédia').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const aventura = computed(() =>
+  filtrarPorGenero('Aventura').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const documentario = computed(() =>
+  filtrarPorGenero('Documentário').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const Musical = computed(() =>
+  filtrarPorGenero('Musical').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const guerra = computed(() =>
+  filtrarPorGenero('Guerra').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const crime = computed(() =>
+  filtrarPorGenero('Crime').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const heroi = computed(() =>
+  filtrarPorGenero('Super-herói').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const anime = computed(() =>
+  filtrarPorGenero('Anime').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const infantil = computed(() =>
+  filtrarPorGenero('Infantil').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const terror = computed(() =>
+  filtrarPorGenero('Terror').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const drama = computed(() =>
+  filtrarPorGenero('Drama').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const romance = computed(() =>
+  filtrarPorGenero('Romance').filter(filme =>
+    filme.tipo === 'filme'
+  )
+)
+
+const suspense = computed(() =>
+  catalogo.value.filter(filme => {
+    const generos = filme.genero || filme.generos || []
+
+    const lista = Array.isArray(generos)
+      ? generos
+      : [generos]
+
+    return lista.some(item =>
+      ['misterio', 'suspense'].includes(normalizar(item))
+    )
+  })
+)
+
+// CARREGAMENTO DOS FILMES
+async function carregarFilmes() {
+  try {
+    const resposta = await api('/filmes')
+
+    if (!Array.isArray(resposta)) {
+      throw new Error('A API não retornou uma lista de filmes.')
     }
 
-    mensagem.value =
-        'O login ainda precisa ser conectado ao sistema de usuários.'
+    catalogo.value = resposta
+  } catch (erro) {
+    console.error('Erro ao carregar filmes:', erro)
+    catalogo.value = []
+  }
 }
+
+// CARREGAMENTO DOS PRODUTOS
+async function carregarProdutos() {
+  try {
+    const resposta = await api('/produtos')
+
+    if (!Array.isArray(resposta)) {
+      throw new Error('A API não retornou uma lista de produtos.')
+    }
+
+    produtos.value = resposta
+  } catch (erro) {
+    console.error('Erro ao carregar produtos:', erro)
+    produtos.value = []
+  }
+}
+
+// LOGIN E CADASTRO
+function realizarAcao() {
+  mensagem.value = ''
+
+  if (modo.value === 'cadastro') {
+    cadastroTemporario.email = email.value
+    cadastroTemporario.senha = senha.value
+
+    router.push('/finalizarcadastro')
+    return
+  }
+
+  mensagem.value =
+    'O login ainda precisa ser conectado ao sistema de usuários.'
+}
+
+// CARREGAMENTO INICIAL
+onMounted(() => {
+  document.title = 'CineShop - Respondendo as necessidades'
+
+  carregarFilmes()
+  carregarProdutos()
+})
 </script>
 
 <style scoped>

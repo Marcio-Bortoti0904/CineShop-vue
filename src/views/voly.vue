@@ -1,32 +1,28 @@
 <template>
+  <Header
+        v-model="busca"
+        :usuario="usuario"
+        :quantidade-carrinho="quantidadeCarrinho"
+        @abrir-perfil="abrirPerfilOuLogin"
+        @abrir-carrinho="carrinhoAberto = true"
+      />
   <div class="voly-page">
-
-    <div class="cineshop-container">
-
-      <CabecalhoVoly />
-
-      <main class="main-stage">
-
-        <MascoteVoly />
-
-        <ChatVoly
+    <main class="main-stage">
+      <MascoteVoly />
+      <ChatVoly
           :messages="messages"
           :isTyping="isTyping"
           @enviar-mensagem="sendMessage"
         />
-
       </main>
-
     </div>
-
-  </div>
 </template>
 
 <script setup>
 // Importando os componentes
 import { ref } from 'vue'
 
-import CabecalhoVoly from '../components/cabecalho/CabecalhoVoly.vue'
+import Header from '../components/cabecalho/Header.vue'
 import MascoteVoly from '../components/mascote/MascoteVoly.vue'
 import ChatVoly from '../components/chatVoly/ChatVoly.vue'
 

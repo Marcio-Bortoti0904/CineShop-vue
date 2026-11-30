@@ -1,38 +1,31 @@
 <template>
   <section class="loja-produtos">
-    <!-- Mensagem quando nenhum produto corresponde à pesquisa -->
-    <p v-if="produtos.length === 0" class="mensagem-vazia">
+    <p
+      v-if="produtos.length === 0"
+      class="mensagem-vazia"
+    >
       Nenhum produto encontrado.
     </p>
 
-    <!-- Grade de produtos -->
     <div v-else class="produtos-grid">
-
       <Produtocard
         v-for="produto in produtos"
         :key="produto.id"
         :produto="produto"
-        @ver-detalhes="emit('ver-detalhes', $event)"
       />
-
     </div>
-
   </section>
 </template>
 
 <script setup>
-import Produtocard from '../card/Produtocard.vue';
+import Produtocard from '../card/Produtocard.vue'
 
-// Recebe a lista que será exibida.
 defineProps({
   produtos: {
     type: Array,
     required: true
   }
 })
-
-// Repassa o evento do cartão para o componente principal.
-const emit = defineEmits(['ver-detalhes'])
 </script>
 
 <style scoped>
@@ -46,21 +39,20 @@ const emit = defineEmits(['ver-detalhes'])
     auto-fill,
     minmax(220px, 1fr)
   );
-  gap: 20px;
+  gap: 22px;
 }
 
 .mensagem-vazia {
   padding: 30px;
-  text-align: center;
   color: var(--muted, #B9C3D6);
-  font-family: 'VT323', monospace;
+  text-align: center;
   font-size: 24px;
 }
 
 @media (max-width: 600px) {
   .produtos-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
   }
 }
 

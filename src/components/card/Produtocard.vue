@@ -1,6 +1,5 @@
 <template>
   <article class="produto">
-
     <!-- Imagem e acesso aos detalhes -->
     <RouterLink
       :to="`/abrir/${produto.id}`"
@@ -13,21 +12,33 @@
       >
 
       <div class="produto-info">
-
-        <!-- Nome do produto -->
         <h3>{{ produto.titulo }}</h3>
 
-        <!-- Preço -->
-        <p v-if="produto.preco !== null && produto.preco !== undefined" class="preco">
+        <p
+          v-if="produto.preco !== null && produto.preco !== undefined"
+          class="preco"
+        >
           R$ {{ Number(produto.preco).toFixed(2).replace('.', ',') }}
         </p>
 
         <p v-else class="preco consulta">
           Preço sob consulta
         </p>
-
       </div>
     </RouterLink>
+
+    <!-- Botão do carrinho -->
+    <button
+      class="botao-produto"
+      type="button"
+      :disabled="produto.estoque !== undefined && produto.estoque <= 0"
+      @click="emit('adicionar', produto)"
+    >
+      {{ produto.estoque !== undefined && produto.estoque <= 0
+        ? 'Sem estoque'
+        : 'Adicionar ao carrinho'
+      }}
+    </button>
   </article>
 </template>
 
@@ -39,6 +50,9 @@ defineProps({
     required: true
   }
 })
+
+// Emite o produto para a página principal.
+const emit = defineEmits(['adicionar'])
 </script>
 
 <style scoped>
@@ -47,13 +61,9 @@ defineProps({
 
 .produto {
   flex: 0 0 240px;
-
   background: rgb(177, 176, 176);
-
   border: 10px solid #1F2937;
-
   overflow: hidden;
-
   cursor: pointer;
 
   transition:
@@ -64,7 +74,6 @@ defineProps({
 
 .produto:hover {
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-
   border-color: rgb(83, 86, 214);
 }
 
@@ -72,9 +81,7 @@ defineProps({
 
 .produto-link {
   display: block;
-
   color: inherit;
-
   text-decoration: none;
 }
 
@@ -83,15 +90,10 @@ defineProps({
 .imagem-produto {
   width: 100%;
   height: 230px;
-
   padding: 4px;
-
   display: block;
-
   box-sizing: border-box;
-
   background: #1F2937;
-
   object-fit: contain;
 }
 
@@ -103,11 +105,8 @@ defineProps({
 
 .produto-info h3 {
   margin: 0 0 8px;
-
   color: #1F2937;
-
   font-size: 20px;
-
   overflow-wrap: anywhere;
 }
 
@@ -115,11 +114,8 @@ defineProps({
 
 .preco {
   margin: 0;
-
   color: #222;
-
   font-size: 22px;
-
   font-weight: bold;
 }
 
@@ -131,26 +127,24 @@ defineProps({
 
 .botao-produto {
   width: calc(100% - 24px);
-
   margin: 0 12px 12px;
-
   padding: 10px;
-
   background: #1F2937;
-
   color: white;
-
   border: none;
-
   cursor: pointer;
-
   font-size: 16px;
 
   transition: background 0.2s ease;
 }
 
-.botao-produto:hover {
+.botao-produto:hover:not(:disabled) {
   background: rgb(83, 86, 214);
+}
+
+.botao-produto:disabled {
+  background: #666;
+  cursor: not-allowed;
 }
 
 </style>

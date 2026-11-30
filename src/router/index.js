@@ -1,3 +1,4 @@
+
 import { createRouter, createWebHistory } from 'vue-router'
 import { carregarSessao } from '../data/avatar.js'
 
@@ -5,7 +6,7 @@ import Home from '../views/Home.vue'
 import LandingPage from '../views/LandingPage.vue'
 import Filmes from '../views/Catalogo.vue'
 import FinalizarCadastro from '../views/FinalizarCadastro.vue'
-import Geek from '../views/PixelShop – Loja Geek.vue'
+import PixelShop from '../views/PixelShop.vue'
 import Perfil from '../views/perfil.vue'
 import Voly from '../views/voly.vue'
 
@@ -19,6 +20,7 @@ const routes = [
     path: '/home',
     component: Home
   },
+
   {
     path: '/filmes',
     component: Filmes
@@ -31,11 +33,11 @@ const routes = [
 
   {
     path: '/geek',
-    component: Geek
+    component: PixelShop
   },
 
   {
-    path: '/Perfil',
+    path: '/perfil',
     component: Perfil
   },
 
@@ -53,7 +55,7 @@ const routes = [
   {
     path: '/abrir/:id',
     name: 'Abrir',
-    component: () => import('../views/PáginaProd.vue')
+    component: () => import('../views/PaginaProd.vue')
   }
 ]
 

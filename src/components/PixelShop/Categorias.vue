@@ -1,15 +1,14 @@
+
 <template>
   <nav class="loja-categorias">
-    <!-- Percorre todas as categorias recebidas -->
+
     <button
       v-for="categoria in categorias"
       :key="categoria"
       type="button"
-
-      :class="{
-        ativa: categoriaSelecionada === categoria
-      }"
-      @click="selecionarCategoria(categoria)"
+      :class="{ ativa: modelValue === categoria }"
+      :aria-pressed="modelValue === categoria"
+      @click="emit('update:modelValue', categoria)"
     >
       {{ categoria }}
     </button>
@@ -18,49 +17,22 @@
 </template>
 
 <script setup>
-
-// ========================================
-// 1. PROPRIEDADES RECEBIDAS
-// ========================================
-
-const props = defineProps({
-
-  // Lista de categorias disponíveis.
+defineProps({
   categorias: {
     type: Array,
     required: true
   },
 
-  // Categoria atualmente selecionada.
   modelValue: {
     type: String,
     default: 'Todos'
   }
-
 })
 
-
-// ========================================
-// 2. EVENTOS
-// ========================================
-
-// Informa ao componente pai quando a categoria mudar.
 const emit = defineEmits(['update:modelValue'])
-
-
-// ========================================
-// 3. SELEÇÃO DA CATEGORIA
-// ========================================
-
-function selecionarCategoria(categoria) {
-  emit('update:modelValue', categoria)
-}
-
 </script>
 
 <style scoped>
-
-/* Área que organiza os botões */
 .loja-categorias {
   display: flex;
   flex-wrap: wrap;
@@ -68,7 +40,6 @@ function selecionarCategoria(categoria) {
   margin-bottom: 35px;
 }
 
-/* Botões das categorias */
 .loja-categorias button {
   padding: 10px 16px;
 
@@ -80,26 +51,17 @@ function selecionarCategoria(categoria) {
 
   font-family: 'MinhaFonte', monospace;
   font-size: 19px;
-
   cursor: pointer;
   transition: 0.2s;
 }
 
-/* Efeito ao passar o mouse */
-.loja-categorias button:hover {
-  color: var(--ink, #0D1220);
-  background: var(--gold, #F4C20D);
-  border-color: var(--gold, #F4C20D);
-}
-
-/* Categoria selecionada */
+.loja-categorias button:hover,
 .loja-categorias button.ativa {
   color: var(--ink, #0D1220);
   background: var(--gold, #F4C20D);
   border-color: var(--gold, #F4C20D);
 }
 
-/* Responsividade */
 @media (max-width: 450px) {
   .loja-categorias {
     gap: 7px;

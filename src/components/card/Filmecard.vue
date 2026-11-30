@@ -1,6 +1,5 @@
 <template>
   <article class="filme">
-
     <!-- Ao clicar, abre a página do filme -->
     <RouterLink
       :to="`/assistir/${filme.id}`"

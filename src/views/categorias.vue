@@ -1,7 +1,5 @@
-
 <template>
   <nav class="loja-categorias">
-
     <button
       v-for="categoria in categorias"
       :key="categoria"

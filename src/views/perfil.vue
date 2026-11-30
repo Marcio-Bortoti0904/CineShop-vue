@@ -232,20 +232,17 @@ import { useRouter } from 'vue-router';
 // Permite navegar entre as páginas do CineShop.
 const router = useRouter();
 
-
 // ======================================================
-// 1. DADOS DO USUÁRIO
+// DADOS DO USUÁRIO
 // ======================================================
 
 // Dados de exemplo.
 // Posteriormente, esses valores deverão vir do usuário
 // autenticado no banco de dados.
-const usuario = ref({
-  nome: 'CineFan_99',
-  email: 'cinefan99@cineshop.com',
-  avatar: '/rostos/rosto1.png'
-});
 
+import { useAuth } from '../data/avatar.js'
+
+const { usuario, sair } = useAuth()
 // ======================================================
 // 2. CONTROLE DOS AVATARES
 // ======================================================
@@ -262,33 +259,6 @@ const avatares = ref([
 
 // Referência ao input de arquivos do template.
 const avatarInput = ref(null);
-
-
-// ======================================================
-// 3. CONTAS SALVAS
-// ======================================================
-
-// Contas fictícias para testar a troca de usuário.
-// Em uma aplicação real, a autenticação deverá ser
-// realizada pelo backend.
-const contasSalvas = ref([
-  {
-    nome: 'CineFan_99',
-    email: 'cinefan99@cineshop.com',
-    avatar: '/rostos/rosto1.png'
-  },
-  {
-    nome: 'PixelDirector',
-    email: 'diretor@cineshop.com',
-    avatar: '/rostos/rosto2.png'
-  },
-  {
-    nome: 'PipocaGamer',
-    email: 'pipoca@cineshop.com',
-    avatar: '/rostos/rosto3.png'
-  }
-]);
-
 
 // ======================================================
 // 4. CONTROLE DO MODAL

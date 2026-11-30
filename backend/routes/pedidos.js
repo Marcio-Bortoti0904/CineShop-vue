@@ -1,6 +1,8 @@
 const express = require('express')
 const conexao = require('../db')
 const { exigirComprador } = require('../middleware/auth')
+const Pedido = require('../models/Pedido')
+const ItemPedido = require('../models/ItemPedido')
 const router = express.Router()
 router.use(exigirComprador)
 
@@ -17,7 +19,7 @@ router.post('/', async (req, res) => {
     for (const i of itensEnviados) {
         const id = Number(i.idProduto)
         const q = Number(i.quantidade)
-        if (!Number.isInteger(id) || !Number.isInteger(q) || q < 1) {
+        if (!new ItemPedido({ produtoId: id, quantidade: q, precoUnitario: 0 }).valido()) {
             return res.status(400).json({ mensagem: 'Item de pedido inválido.' })
         }
         qtdPorProduto.set(id, (qtdPorProduto.get(id) || 0) + q)
@@ -87,7 +89,7 @@ router.get('/', async (req, res) => {
                 (SELECT SUM(ip.quantidade * ip.preco_unitario) FROM item_pedido ip WHERE ip.pedido_id = pe.id) AS total
          FROM pedido pe JOIN vendedor v ON v.usuario_id = pe.vendedor_id
          WHERE pe.usuario_id = ? ORDER BY pe.data_pedido DESC`, [req.session.usuario.id])
-    res.json(l.map(p => ({ ...p, total: Number(p.total || 0) })))
+    res.json(l.map(p => new Pedido(p).toJSON()))
 })
 
 module.exports = router

@@ -1,6 +1,7 @@
 const express = require('express')
 const conexao = require('../db')
 const { exigirLogin } = require('../middleware/auth')
+const Mensagem = require('../models/Mensagem')
 const router = express.Router()
 router.use(exigirLogin)
 
@@ -22,7 +23,7 @@ router.get('/conversas', async (req, res) => {
          JOIN chat_participante outro ON outro.chat_id = c.id AND outro.usuario_id <> eu.usuario_id
          JOIN usuario u ON u.id = outro.usuario_id
          WHERE eu.usuario_id = ? ORDER BY c.data_ultima_atividade DESC`, [req.session.usuario.id])
-    res.json(l)
+    res.json(l.map(item => new Mensagem(item).toJSON()))
 })
 
 // GET /api/mensagens/:idOutro
@@ -32,7 +33,7 @@ router.get('/:idOutro', async (req, res) => {
     const [l] = await conexao.query(
         `SELECT id, remetente_id AS de, conteudo AS texto, data_hora AS data
          FROM mensagem WHERE chat_id = ? ORDER BY data_hora, id`, [chatId])
-    res.json(l)
+    res.json(l.map(item => new Mensagem(item).toJSON()))
 })
 
 // POST /api/mensagens/:idOutro  { texto }  (UC027) - conversa só entre comprador e vendedor

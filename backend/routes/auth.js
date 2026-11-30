@@ -2,6 +2,7 @@ const express = require('express')
 const bcrypt = require('bcrypt')
 const conexao = require('../db')
 const { exigirLogin } = require('../middleware/auth')
+const Usuario = require('../models/Usuario')
 
 const router = express.Router()
 
@@ -10,14 +11,7 @@ const FOTO_PADRAO = '/imagem/avatar-padrao.png'
 
 // Dados do usuário que podem ir para o frontend (nunca a senha)
 function dadosPublicos(u) {
-    return {
-        id: u.id,
-        nome: u.nome,
-        email: u.email,
-        tipo: u.tipo,
-        foto: u.foto_perfil,
-        role: u.tipo === 'VENDEDOR' ? 'seller' : 'user'
-    }
+    return new Usuario(u).toJSON()
 }
 
 // POST /api/auth/register  { nome, email, senha, role: 'user' | 'seller', nomeLoja?, telefone? }
@@ -42,9 +36,8 @@ router.post('/register', async (req, res) => {
         }
         const hash = await bcrypt.hash(senha, 10)
         const [r] = await con.query(
-            'INSERT INTO usuario (nome, email, senha_hash, foto_perfil, tipo) VALUES (?, ?, ?, ?, ?)',
-            [nome.trim(), emailLimpo, hash, FOTO_PADRAO, tipo]
-        )
+            'INSERT INTO usuario (nome, email, senha, tipo) VALUES (?, ?, ?, ?)', 
+            [nome.trim(), emailLimpo, hash, tipo])
         // Especialização: usuario_comum OU vendedor
         if (tipo === 'VENDEDOR') {
             await con.query('INSERT INTO vendedor (usuario_id, nome_loja, telefone) VALUES (?, ?, ?)',
@@ -57,7 +50,13 @@ router.post('/register', async (req, res) => {
         await con.commit()
 
         req.session.usuario = { id: r.insertId, tipo }
-        res.status(201).json(dadosPublicos({ id: r.insertId, nome: nome.trim(), email: emailLimpo, tipo, foto_perfil: FOTO_PADRAO }))
+        res.status(201).json(dadosPublicos({
+            id: r.insertId,
+            nome: nome.trim(),
+            email: emailLimpo,
+            tipo,
+            foto_perfil: FOTO_PADRAO
+        }))
     } catch (erro) {
         await con.rollback()
         console.error(erro)
@@ -77,7 +76,7 @@ router.post('/login', async (req, res) => {
         const [linhas] = await conexao.query('SELECT * FROM usuario WHERE email = ?', [email.trim().toLowerCase()])
         const u = linhas[0]
         // Mesma mensagem para e-mail inexistente e senha errada (não revela qual falhou)
-        if (!u || !(await bcrypt.compare(senha, u.senha_hash))) {
+        if (!u || !(await bcrypt.compare(senha, u.senha))) {
             return res.status(401).json({ mensagem: 'E-mail ou senha inválidos.' })
         }
         req.session.usuario = { id: u.id, tipo: u.tipo }
@@ -105,7 +104,7 @@ router.get('/me', async (req, res) => {
 // POST /api/auth/logout
 router.post('/logout', exigirLogin, (req, res) => {
     req.session.destroy(() => {
-        res.clearCookie('connect.sid')
+        res.clearCookie('cineshop.sid')
         res.json({ mensagem: 'Sessão encerrada.' })
     })
 })

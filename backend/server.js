@@ -6,37 +6,47 @@ require('dotenv').config()
 const conexao = require('./db')
 const app = express()
 
-// CORS: frontend em outro endereço (Vite) enviando cookie de sessão
-const origensPermitidas = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',')
+const origensPermitidas = (process.env.FRONTEND_URL || 'http://localhost:5173')
+  .split(',').map(origem => origem.trim()).filter(Boolean)
 app.use(cors({ origin: origensPermitidas, credentials: true }))
 app.use(express.json({ limit: '2mb' }))
-
 app.use(session({
-    secret: process.env.SESSION_SECRET || 'troque-este-segredo-no-env',
-    resave: false,
-    saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' }
+  name: 'cineshop.sid',
+  secret: process.env.SESSION_SECRET || 'desenvolvimento-apenas-troque-no-env',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 24 * 60 * 60 * 1000
+  }
 }))
 
 app.use('/api/auth', require('./routes/auth'))
 app.use('/api/filmes', require('./routes/filmes'))
 app.use('/api/produtos', require('./routes/produtos'))
-app.use('/api/favoritos', require('./routes/favoritos'))
+
 app.use('/api/pedidos', require('./routes/pedidos'))
 app.use('/api/vendedor', require('./routes/vendedor'))
 app.use('/api/mensagens', require('./routes/mensagens'))
 
 app.get('/', (req, res) => res.json({ mensagem: 'API do CineShop funcionando!' }))
-
 app.get('/teste-banco', async (req, res) => {
-    try {
-        const [r] = await conexao.query('SELECT DATABASE() AS banco')
-        res.json({ mensagem: 'Conexão com o MySQL realizada!', banco: r[0].banco })
-    } catch (erro) {
-        console.error('Erro ao conectar ao MySQL:', erro.message)
-        res.status(500).json({ mensagem: 'Não foi possível conectar ao banco de dados.' })
-    }
+  try {
+    const [linhas] = await conexao.query('SELECT DATABASE() AS banco')
+    res.json({ mensagem: 'Conexão com o MySQL realizada!', banco: linhas[0].banco })
+  } catch (erro) {
+    console.error('Erro ao conectar ao MySQL:', erro.message)
+    res.status(500).json({ mensagem: 'Não foi possível conectar ao banco de dados.' })
+  }
 })
 
-const porta = process.env.PORT || 3000
+app.use((req, res) => res.status(404).json({ mensagem: 'Rota não encontrada.' }))
+app.use((erro, req, res, next) => {
+  console.error('Erro não tratado na API:', erro)
+  res.status(500).json({ mensagem: 'Erro interno do servidor.' })
+})
+
+const porta = Number(process.env.PORT) || 3000
 app.listen(porta, () => console.log(`Servidor do CineShop rodando na porta ${porta}`))

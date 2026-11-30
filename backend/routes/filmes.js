@@ -1,72 +1,166 @@
 const express = require('express')
 const conexao = require('../db')
-const { exigirLogin } = require('../middleware/auth')
+const Conteudo = require('../models/Conteudo')
+
 const router = express.Router()
-router.use(exigirLogin)
 
-// Procura o chat que tem exatamente estes dois participantes
-async function acharChat(con, a, b) {
-    const [l] = await con.query(
-        `SELECT p1.chat_id FROM chat_participante p1
-         JOIN chat_participante p2 ON p2.chat_id = p1.chat_id
-         WHERE p1.usuario_id = ? AND p2.usuario_id = ? LIMIT 1`, [a, b])
-    return l.length ? l[0].chat_id : null
-}
+// Consulta pública do catálogo
+router.get('/', async (req, res) => {
+  try {
+    const where = []
+    const params = []
 
-// GET /api/mensagens/conversas  - interlocutores do usuário logado
-router.get('/conversas', async (req, res) => {
-    const [l] = await conexao.query(
-        `SELECT u.id, u.nome, c.id AS chatId, c.data_ultima_atividade AS ultima
-         FROM chat_participante eu
-         JOIN chat c ON c.id = eu.chat_id
-         JOIN chat_participante outro ON outro.chat_id = c.id AND outro.usuario_id <> eu.usuario_id
-         JOIN usuario u ON u.id = outro.usuario_id
-         WHERE eu.usuario_id = ? ORDER BY c.data_ultima_atividade DESC`, [req.session.usuario.id])
-    res.json(l)
-})
-
-// GET /api/mensagens/:idOutro
-router.get('/:idOutro', async (req, res) => {
-    const chatId = await acharChat(conexao, req.session.usuario.id, req.params.idOutro)
-    if (!chatId) return res.json([])
-    const [l] = await conexao.query(
-        `SELECT id, remetente_id AS de, conteudo AS texto, data_hora AS data
-         FROM mensagem WHERE chat_id = ? ORDER BY data_hora, id`, [chatId])
-    res.json(l)
-})
-
-// POST /api/mensagens/:idOutro  { texto }  (UC027) - conversa só entre comprador e vendedor
-router.post('/:idOutro', async (req, res) => {
-    const texto = (req.body.texto || '').trim()
-    if (!texto) return res.status(400).json({ mensagem: 'Digite uma mensagem.' })
-    const eu = req.session.usuario
-    const idOutro = Number(req.params.idOutro)
-
-    const [o] = await conexao.query('SELECT tipo FROM usuario WHERE id = ?', [idOutro])
-    if (!o.length) return res.status(404).json({ mensagem: 'Destinatário não encontrado.' })
-    if (o[0].tipo === eu.tipo) return res.status(400).json({ mensagem: 'O chat é entre comprador e vendedor.' })
-
-    const con = await conexao.getConnection()
-    try {
-        await con.beginTransaction()
-        let chatId = await acharChat(con, eu.id, idOutro)
-        if (!chatId) {
-            const [c] = await con.query('INSERT INTO chat () VALUES ()')
-            chatId = c.insertId
-            await con.query('INSERT INTO chat_participante (chat_id, usuario_id) VALUES (?, ?), (?, ?)',
-                [chatId, eu.id, chatId, idOutro])
-        }
-        await con.query('INSERT INTO mensagem (chat_id, remetente_id, conteudo) VALUES (?, ?, ?)', [chatId, eu.id, texto])
-        await con.query('UPDATE chat SET data_ultima_atividade = CURRENT_TIMESTAMP WHERE id = ?', [chatId])
-        await con.commit()
-        res.status(201).json({ mensagem: 'Enviada.', chatId })
-    } catch (e) {
-        await con.rollback()
-        console.error(e)
-        res.status(500).json({ mensagem: 'Erro ao enviar mensagem.' })
-    } finally {
-        con.release()
+    if (req.query.busca) {
+      where.push('c.titulo LIKE ?')
+      params.push(`%${String(req.query.busca).trim()}%`)
     }
+
+    if (req.query.tipo) {
+      const tipo = String(req.query.tipo).trim().toUpperCase()
+
+      if (!['FILME', 'SERIE'].includes(tipo)) {
+        return res.status(400).json({
+          mensagem: 'Tipo inválido. Use FILME ou SERIE.'
+        })
+      }
+
+      where.push('c.tipo = ?')
+      params.push(tipo)
+    }
+
+    if (req.query.categoriaId) {
+      const categoriaId = Number(req.query.categoriaId)
+
+      if (!Number.isInteger(categoriaId) || categoriaId < 1) {
+        return res.status(400).json({
+          mensagem: 'Categoria inválida.'
+        })
+      }
+
+      where.push(`
+        EXISTS (
+          SELECT 1
+          FROM conteudo_categoria relFiltro
+          WHERE relFiltro.conteudo_id = c.id
+          AND relFiltro.categoria_id = ?
+        )
+      `)
+
+      params.push(categoriaId)
+    }
+
+    const sql = `
+      SELECT
+        c.id,
+        c.titulo,
+        c.ano_lancamento,
+        c.sinopse,
+        c.classificacao,
+        c.imagem,
+        c.tipo,
+
+        (
+          SELECT GROUP_CONCAT(
+            DISTINCT cc.nome
+            ORDER BY cc.nome
+            SEPARATOR '||'
+          )
+          FROM conteudo_categoria rel
+          INNER JOIN categoria_conteudo cc
+            ON cc.id = rel.categoria_id
+          WHERE rel.conteudo_id = c.id
+        ) AS categorias
+
+      FROM conteudo c
+
+      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+
+      ORDER BY c.titulo
+    `
+
+    const [rows] = await conexao.query(sql, params)
+
+    const catalogo = rows.map(row => {
+      const conteudo = new Conteudo(row)
+      return conteudo.toJSON()
+    })
+
+    return res.json(catalogo)
+
+  } catch (erro) {
+    console.error('ERRO REAL AO CARREGAR CATÁLOGO:', erro)
+
+    return res.status(500).json({
+      mensagem: 'Não foi possível carregar o catálogo.',
+      erro: erro.message
+    })
+  }
+})
+
+// Consulta individual de filme ou série
+router.get('/:id', async (req, res) => {
+  const id = Number(req.params.id)
+
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(400).json({
+      mensagem: 'Identificador inválido.'
+    })
+  }
+
+  try {
+    const sql = `
+      
+SELECT
+  c.id,
+  c.titulo,
+  c.logo,
+  c.archive_id,
+  c.ano_lancamento,
+  c.lancamento_texto,
+  c.sinopse,
+  c.classificacao,
+  c.imagem,
+  c.tipo,
+  c.diretor,
+  c.duracao_texto,
+
+  (
+    SELECT GROUP_CONCAT(
+      DISTINCT cc.nome
+      ORDER BY cc.nome
+      SEPARATOR '||'
+    )
+    FROM conteudo_categoria rel
+    INNER JOIN categoria_conteudo cc
+      ON cc.id = rel.categoria_id
+    WHERE rel.conteudo_id = c.id
+  ) AS categorias
+
+FROM conteudo c
+WHERE c.id = ?
+
+    `
+
+    const [rows] = await conexao.query(sql, [id])
+
+    if (!rows.length) {
+      return res.status(404).json({
+        mensagem: 'Filme ou série não encontrado.'
+      })
+    }
+
+    const conteudo = new Conteudo(rows[0])
+
+    return res.json(conteudo.toJSON())
+
+  } catch (erro) {
+    console.error('ERRO REAL AO CONSULTAR CONTEÚDO:', erro)
+
+    return res.status(500).json({
+      mensagem: 'Não foi possível carregar este conteúdo.',
+      erro: erro.message
+    })
+  }
 })
 
 module.exports = router

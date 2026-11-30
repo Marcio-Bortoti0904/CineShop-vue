@@ -1,243 +1,156 @@
 <template>
-  <div v-if="produto">
-    <div class="det">
-      <div>
-        <div class="ph">
+  <main class="conteudo-filmes">
+    <section v-if="produto" class="detalhes-produto">
+      <div class="det">
+        <div class="produto-imagem">
           <img
-            v-if="produto.img"
-            :src="produto.img"
-            :alt="produto.name"
+            :src="produto.imagem"
+            :alt="produto.titulo"
           >
-
-          <span v-else>{{ emoji }}</span>
-
-          <span v-if="produto.disc" class="tag">
-            -{{ produto.disc }}%
-          </span>
         </div>
 
-        <p class="muted">
-          Vendido por {{ produto.loja || 'Loja CineShop' }}
-        </p>
-      </div>
+        <div class="produto-informacoes">
 
-      <div>
-        <span class="cat">{{ produto.cat }}</span>
-
-        <h3>{{ produto.name }}</h3>
-
-        <div class="price">
-          {{ moeda(precoFinal) }}
-
-          <span v-if="produto.disc" class="old">
-            {{ moeda(produto.price) }}
+          <span class="categoria">
+            {{ produto.categoria || 'Colecionáveis' }}
           </span>
-        </div>
 
-        <p :class="produto.stock <= 0 ? 'no' : 'ok'">
-          {{
-            produto.stock <= 0
-              ? '✖ INDISPONÍVEL – Estoque: 0'
-              : `✔ Em estoque: ${produto.stock} un.`
-          }}
-        </p>
+          <h2>{{ produto.titulo }}</h2>
 
-        <div class="stars">
+          <p class="preco">
+            {{ formatarPreco(produto.preco) }}
+          </p>
+
+          <p class="descricao">
+            {{ produto.descricao || 'Descrição não cadastrada.' }}
+          </p>
           <button
-            v-for="estrela in 5"
-            :key="estrela"
-            :class="{ on: estrela <= Math.round(media) }"
-            :aria-label="`Avaliar com ${estrela} estrelas`"
-            @click="$emit('avaliar', estrela)"
+            class="btn"
+            type="button"
+            @click="emit('adicionar', produto)"
           >
-            ★
+            🛒 ADICIONAR AO CARRINHO
           </button>
         </div>
-
-        <div class="muted">
-          Média {{ media.toFixed(1) }}
-          ({{ totalAvaliacoes }} avaliações)
-        </div>
       </div>
-    </div>
-
-    <h3 class="description-title">DESCRIÇÃO</h3>
-
-    <p>{{ produto.desc }}</p>
-
-    <button
-      class="btn"
-      :disabled="produto.stock <= 0"
-      @click="$emit('adicionar')"
-    >
-      🛒 ADICIONAR AO CARRINHO
-    </button>
-
-    <button
-      v-if="ehDono"
-      class="btn gold"
-      @click="$emit('editar')"
-    >
-      ✏ EDITAR
-    </button>
-
-  </div>
+    </section>
+  </main>
 </template>
 
 <script setup>
-import { computed } from 'vue'
-
 const props = defineProps({
   produto: {
     type: Object,
     required: true
-  },
-
-  media: {
-    type: Number,
-    default: 0
-  },
-
-  totalAvaliacoes: {
-    type: Number,
-    default: 0
-  },
-
-  emoji: {
-    type: String,
-    default: '📦'
-  },
-
-  ehDono: {
-    type: Boolean,
-    default: false
   }
 })
 
-defineEmits(['avaliar', 'adicionar', 'editar'])
+const emit = defineEmits(['adicionar'])
 
-const precoFinal = computed(() => {
-  return props.produto.price * (1 - props.produto.disc / 100)
-})
+function formatarPreco(preco) {
+  if (typeof preco !== 'number' || !Number.isFinite(preco)) {
+    return 'Preço sob consulta'
+  }
 
-function moeda(valor) {
-  return 'R$ ' + Number(valor || 0).toFixed(2).replace('.', ',')
+  return preco.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  })
 }
 </script>
 
 <style scoped>
+.conteudo-filmes {
+  box-sizing: border-box;
+  overflow-x: hidden;
+  padding: 20px;
+}
+
+.detalhes-produto {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+
+  width: 100%;
+  min-height: 550px;
+
+  padding: 50px 5%;
+
+  box-sizing: border-box;
+  margin-bottom: 15px;
+  margin-top: 15px;
+
+  border: 4px solid #0d0b14;
+  background: rgb(0, 2, 22);
+  box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.6);
+}
+
 .det {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 30px;
 }
 
-.ph {
-  aspect-ratio: 4 / 3;
-  width: 100%;
-  border: 4px solid var(--ink, #0D1220);
-  background: var(--line, #55678A);
+.produto-imagem {
+  min-height: 300px;
+
   display: grid;
   place-items: center;
-  font-size: 60px;
-  overflow: hidden;
-  position: relative;
+
+  background: var(--bar, #26324A);
+  border: 4px solid var(--ink, #0D1220);
 }
 
-.ph img {
+.produto-imagem img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  image-rendering: pixelated;
+  height: 350px;
+  object-fit: contain;
 }
 
-.tag {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  background: var(--red, #E8525A);
-  color: white;
-  padding: 4px 6px;
-  border: 3px solid var(--ink, #0D1220);
-  font-size: 9px;
+.produto-informacoes h2 {
+  margin: 15px 0;
+  font-size: 30px;
 }
 
-.cat {
+.categoria {
   display: inline-block;
+  padding: 5px 10px;
+
   background: var(--cyan, #27C3D3);
   color: var(--ink, #0D1220);
-  padding: 2px 8px;
+}
+
+.preco {
+  margin: 15px 0;
+  color: var(--gold, #F4C20D);
+  font-size: 27px;
+}
+
+.descricao {
+  margin-bottom: 20px;
+  color: var(--muted, #B9C3D6);
   font-size: 19px;
-  border: 3px solid var(--ink, #0D1220);
-}
-
-.price {
-  color: var(--gold, #F4C20D);
-  font-size: 12px;
-  margin: 8px 0;
-}
-
-.old {
-  color: var(--muted, #B9C3D6);
-  font-size: 20px;
-  text-decoration: line-through;
-}
-
-.ok {
-  color: var(--green, #5BD16F);
-}
-
-.no {
-  color: var(--red, #E8525A);
-}
-
-.muted {
-  color: var(--muted, #B9C3D6);
-}
-
-.stars {
-  display: flex;
-  gap: 2px;
-  margin-top: 8px;
-}
-
-.stars button {
-  background: none;
-  border: 0;
-  cursor: pointer;
-  font-size: 30px;
-  color: var(--line, #55678A);
-}
-
-.stars button.on {
-  color: var(--gold, #F4C20D);
-}
-
-.description-title {
-  margin-top: 16px;
 }
 
 .btn {
+  padding: 12px 16px;
+
   background: var(--cyan, #27C3D3);
   color: var(--ink, #0D1220);
+
   border: 4px solid var(--ink, #0D1220);
   box-shadow: 4px 4px 0 var(--ink, #0D1220);
-  padding: 9px 12px;
+
+  font-family: 'MinhaFonte', monospace;
+  font-size: 18px;
   cursor: pointer;
-  font-size: 10px;
-  margin: 4px;
 }
 
-.btn.gold {
+.btn:hover {
   background: var(--gold, #F4C20D);
 }
 
-.btn:disabled {
-  background: var(--line, #55678A);
-  cursor: not-allowed;
-}
-
-@media (max-width: 620px) {
+@media (max-width: 650px) {
   .det {
     grid-template-columns: 1fr;
   }

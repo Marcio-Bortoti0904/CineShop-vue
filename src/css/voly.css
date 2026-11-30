@@ -1,7 +1,6 @@
 /* ========================================
    VARIÁVEIS EXCLUSIVAS DA VOLY
 ======================================== */
-
 .voly-page {
   --voly-bg-dark: #0d0b14;
   --voly-panel-bg: #161324;
@@ -9,7 +8,6 @@
   --voly-primary: #565cff;
   --voly-secondary: #06b6d4;
 
-  --voly-text: #f3f4f6;
   --voly-muted: #9ca3af;
 
   --voly-border: #2a2838;
@@ -17,7 +15,7 @@
   /* Fonte herdada do global.css */
   font-family: 'MinhaFonte', sans-serif;
 
-  color: var(--voly-text);
+  color: #f3f4f6;
 
   width: 100%;
   min-height: 100vh;
@@ -36,7 +34,7 @@
   display: flex;
   flex: 1;
 
-  gap: 30px;
+  gap: 20px;
   align-items: center;
 
   min-height: 0;
@@ -47,7 +45,6 @@
 ======================================== */
 
 @media (max-width: 768px) {
-
   .voly-page {
     padding: 12px;
   }

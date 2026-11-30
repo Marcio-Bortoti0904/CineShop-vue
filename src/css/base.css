@@ -105,6 +105,7 @@ img#login-image {
     background: #333;
     border: 2px solid #121212;
 }
+
 .secao-motivos {
   padding: 10px;
 }
@@ -180,8 +181,6 @@ img#login-image {
 .convite-page input:focus {
   outline: 3px solid black;
 }
-
-/* MASCOTE VOLY */
 
 .filme {
   flex: 0 0 220px;

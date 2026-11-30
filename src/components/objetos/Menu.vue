@@ -47,22 +47,27 @@ defineProps({
 <style scoped>
 .sidebar {
   position: fixed;
-  top: 126;
+  top: 0;
   left: 0;
 
-  height: calc(100vh - 126px);
+  height: 100vh;
   box-sizing: border-box;
-
   background: rgb(20, 20, 20);
   border-right: 2px solid #000;
 
-  padding-top: 15px;
+  padding-top: 90px;
   overflow-x: hidden;
   z-index: 15;
   transition: width 0.35s ease;
 }
 
-.menu-fechado {
+.menu {
+  margin-top: 70px;
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+  .menu-fechado {
   width: 76px;
 }
 
@@ -70,17 +75,11 @@ defineProps({
   width: 240px;
 }
 
-.menu {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 0 10px;
-}
-
 .menu-item {
   display: flex;
   align-items: center;
   gap: 10px;
+
 
   min-height: 52px;
   padding: 16px;
@@ -129,6 +128,13 @@ defineProps({
 
 .menu-item.router-link-active {
   background: #303030;
-  border-left: 4px solid #FFD600;
+  border-left: 
+  4px solid #FFD600;
+}
+
+@media (max-width: 600px) {
+  .sidebar {
+    padding-top: 135px;
+  }
 }
 </style>
