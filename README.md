@@ -173,6 +173,7 @@ Acesse a pasta do backend:
 ```bash
 cd backend
 npm install
+npm start
 ```
 
 Crie um arquivo `.env` na pasta `backend`, utilizando como referência:
