@@ -24,6 +24,13 @@
         <p v-else class="preco consulta">
           Preço sob consulta
         </p>
+
+        <button
+          class="botao-favorito"
+          type="button"
+          :aria-label="favorito ? 'Remover dos favoritos' : 'Adicionar aos favoritos'"
+          @click.stop.prevent="alternar"
+        >{{ favorito ? '♥' : '♡' }}</button>
       </div>
     </RouterLink>
 
@@ -44,18 +51,41 @@
 
 <script setup>
 // Recebe os dados do produto enviados pela página.
-defineProps({
+import { computed } from 'vue'
+import { favoritos, alternarFavorito } from '../../data/favoritos.js'
+
+const props = defineProps({
   produto: {
     type: Object,
     required: true
   }
 })
 
+const favorito = computed(() => favoritos.produtos.includes(Number(props.produto.id)))
+
+async function alternar() {
+  try {
+    await alternarFavorito('produto', props.produto.id)
+  } catch (erro) {
+    alert(erro.message || 'Entre na sua conta para usar os favoritos.')
+  }
+}
+
 // Emite o produto para a página principal.
 const emit = defineEmits(['adicionar'])
 </script>
 
 <style scoped>
+
+.botao-favorito {
+  display: block;
+  margin: 8px 8px 0 auto;
+  border: 0;
+  background: transparent;
+  color: #c62828;
+  font-size: 28px;
+  cursor: pointer;
+}
 
 /* ===== CARD DO PRODUTO ===== */
 
@@ -146,5 +176,4 @@ const emit = defineEmits(['adicionar'])
   background: #666;
   cursor: not-allowed;
 }
-
 </style>

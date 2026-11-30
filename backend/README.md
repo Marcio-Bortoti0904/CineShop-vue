@@ -61,4 +61,4 @@ Com o backend ligado, abra `http://localhost:3000/` para verificar a API e `http
 As classes em `models/` representam entidades do domínio e concentram a transformação dos registros do banco em objetos utilizados nas respostas da API.
 
 ## Segurança
-Não publique `.env`, senhas ou credenciais. Em produção, configure armazenamento persistente de sessões, HTTPS e `cookie.secure=true`.
+Não publiquei `.env`, senhas ou credenciais para a segurança do projeto.

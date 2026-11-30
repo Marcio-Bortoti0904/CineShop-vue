@@ -1,4 +1,3 @@
-
 <template>
   <nav class="loja-categorias">
 

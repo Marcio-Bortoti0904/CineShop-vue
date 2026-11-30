@@ -1,5 +1,6 @@
 import { ref, reactive } from 'vue'
 import { api } from '../api.js'
+import { carregarFavoritos, limparFavoritosLocais } from './favoritos.js'
 
 // ===== ESTADO GLOBAL (compartilhado por todas as páginas) =====
 export const usuario = ref(null)
@@ -16,8 +17,11 @@ function normalizar(dados) {
 export function carregarSessao() {
   if (!promessaSessao) {
     promessaSessao = api('/auth/me')
-      .then((dados) => { usuario.value = normalizar(dados) })
-      .catch(() => { usuario.value = null })
+      .then(async (dados) => {
+        usuario.value = normalizar(dados)
+        await carregarFavoritos().catch(() => {})
+      })
+      .catch(() => { usuario.value = null; limparFavoritosLocais() })
       .finally(() => { sessaoCarregada.value = true })
   }
   return promessaSessao
@@ -79,6 +83,7 @@ export function useAuth() {
           })
 
       usuario.value = normalizar(dados)
+      await carregarFavoritos().catch(() => {})
       loginDados.senha = ''
       fecharModal()
     } catch (erro) {
@@ -93,6 +98,7 @@ export function useAuth() {
       // mesmo com erro, limpa o estado local
     }
     usuario.value = null
+    limparFavoritosLocais()
     fecharModal()
   }
 

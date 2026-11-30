@@ -60,15 +60,14 @@ router.get('/', async (req, res) => {
         c.tipo,
 
         (
-          SELECT GROUP_CONCAT(
-            DISTINCT cc.nome
+          SELECT GROUP_CONCAT(categorias_ordenadas.nome, '||')
+          FROM (
+            SELECT DISTINCT cc.nome
+            FROM conteudo_categoria rel
+            INNER JOIN categoria_conteudo cc ON cc.id = rel.categoria_id
+            WHERE rel.conteudo_id = c.id
             ORDER BY cc.nome
-            SEPARATOR '||'
-          )
-          FROM conteudo_categoria rel
-          INNER JOIN categoria_conteudo cc
-            ON cc.id = rel.categoria_id
-          WHERE rel.conteudo_id = c.id
+          ) AS categorias_ordenadas
         ) AS categorias
 
       FROM conteudo c
@@ -125,15 +124,14 @@ SELECT
   c.duracao_texto,
 
   (
-    SELECT GROUP_CONCAT(
-      DISTINCT cc.nome
+    SELECT GROUP_CONCAT(categorias_ordenadas.nome, '||')
+    FROM (
+      SELECT DISTINCT cc.nome
+      FROM conteudo_categoria rel
+      INNER JOIN categoria_conteudo cc ON cc.id = rel.categoria_id
+      WHERE rel.conteudo_id = c.id
       ORDER BY cc.nome
-      SEPARATOR '||'
-    )
-    FROM conteudo_categoria rel
-    INNER JOIN categoria_conteudo cc
-      ON cc.id = rel.categoria_id
-    WHERE rel.conteudo_id = c.id
+    ) AS categorias_ordenadas
   ) AS categorias
 
 FROM conteudo c

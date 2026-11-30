@@ -1,53 +1,50 @@
+import { reactive, watch } from 'vue'
 
-import { reactive } from 'vue'
+const CHAVE = 'cineshop.carrinho'
+function lerCarrinho() {
+  try {
+    const dados = JSON.parse(localStorage.getItem(CHAVE) || '[]')
+    return Array.isArray(dados) ? dados : []
+  } catch {
+    return []
+  }
+}
 
-// Estado único do carrinho.
-export const carrinho = reactive([])
+export const carrinho = reactive(lerCarrinho())
 
-// Adiciona um produto.
+watch(carrinho, itens => {
+  localStorage.setItem(CHAVE, JSON.stringify(itens))
+}, { deep: true })
+
 export function adicionarProduto(produto) {
-  const existente = carrinho.find(
-    item => item.id === produto.id
-  )
-
+  const id = Number(produto.id)
+  const existente = carrinho.find(item => Number(item.id) === id)
   if (existente) {
     existente.q++
     return
   }
-
   carrinho.push({
     ...produto,
+    id,
+    preco: produto.precoFinal ?? produto.preco ?? null,
+    titulo: produto.titulo || produto.nome,
     q: 1
   })
 }
 
-// Altera a quantidade.
 export function atualizarQuantidade(id, quantidade) {
-  const item = carrinho.find(
-    produto => produto.id === id
-  )
-
+  const item = carrinho.find(produto => Number(produto.id) === Number(id))
   if (!item) return
-
-  item.q += quantidade
-
-  if (item.q <= 0) {
-    removerProduto(id)
-  }
+  item.q += Number(quantidade)
+  if (item.q <= 0) removerProduto(id)
 }
 
-// Remove um produto.
 export function removerProduto(id) {
-  const indice = carrinho.findIndex(
-    item => item.id === id
-  )
-
-  if (indice !== -1) {
-    carrinho.splice(indice, 1)
-  }
+  const indice = carrinho.findIndex(item => Number(item.id) === Number(id))
+  if (indice !== -1) carrinho.splice(indice, 1)
 }
 
-// Limpa o carrinho.
 export function limparCarrinho() {
   carrinho.splice(0, carrinho.length)
+  localStorage.removeItem(CHAVE)
 }

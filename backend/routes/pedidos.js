@@ -33,7 +33,7 @@ router.post('/', async (req, res) => {
         const porVendedor = new Map()
         for (const [id, qtd] of qtdPorProduto) {
             const [p] = await con.query(
-                'SELECT id, vendedor_id, nome, preco, desconto, estoque FROM produto WHERE id = ? FOR UPDATE', [id])
+                'SELECT id, vendedor_id, nome, preco, desconto, estoque FROM produto WHERE id = ?', [id])
             if (!p.length) {
                 await con.rollback()
                 return res.status(404).json({ mensagem: `Produto ${id} não encontrado.` })
@@ -85,7 +85,7 @@ router.get('/', async (req, res) => {
     const [l] = await conexao.query(
         `SELECT pe.id, pe.data_pedido AS data, v.nome_loja AS loja,
                 (SELECT h.status FROM historico_status_pedido h
-                  WHERE h.pedido_id = pe.id ORDER BY h.data_status DESC, h.id DESC LIMIT 1) AS status,
+                  WHERE h.pedido_id = pe.id ORDER BY h.data_alteracao DESC, h.id DESC LIMIT 1) AS status,
                 (SELECT SUM(ip.quantidade * ip.preco_unitario) FROM item_pedido ip WHERE ip.pedido_id = pe.id) AS total
          FROM pedido pe JOIN vendedor v ON v.usuario_id = pe.vendedor_id
          WHERE pe.usuario_id = ? ORDER BY pe.data_pedido DESC`, [req.session.usuario.id])

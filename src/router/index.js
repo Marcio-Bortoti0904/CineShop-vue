@@ -1,4 +1,3 @@
-
 import { createRouter, createWebHistory } from 'vue-router'
 import { carregarSessao } from '../data/avatar.js'
 

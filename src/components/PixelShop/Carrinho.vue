@@ -99,17 +99,17 @@
           O subtotal é parcial.
         </p>
 
-        <p class="aviso-carrinho">
-          Frete e pagamento não estão disponíveis
-          nesta versão demonstrativa.
+        <p v-if="mensagemCheckout" class="aviso-carrinho">
+          {{ mensagemCheckout }}
         </p>
 
         <button
           type="button"
           class="botao-finalizar"
-          disabled
+          :disabled="finalizando || carrinho.length === 0 || !todosTemPreco"
+          @click="finalizarPedido"
         >
-          Finalização indisponível
+          {{ finalizando ? 'Finalizando...' : 'Finalizar pedido' }}
         </button>
 
       </footer>
@@ -119,7 +119,9 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { api } from '../../api.js'
+import { limparCarrinho } from '../../data/carrinho.js'
 
 // Dados recebidos do PixelShop.vue.
 const props = defineProps({
@@ -145,8 +147,12 @@ const props = defineProps({
 const emit = defineEmits([
   'fechar',
   'alterar-quantidade',
-  'remover'
+  'remover',
+  'pedido-finalizado'
 ])
+
+const finalizando = ref(false)
+const mensagemCheckout = ref('')
 
 // Verifica se todos os produtos possuem preço.
 const todosTemPreco = computed(() => {
@@ -157,6 +163,33 @@ const todosTemPreco = computed(() => {
   })
 
 })
+
+
+// Envia os itens ao backend. O preço e o estoque são validados no servidor.
+async function finalizarPedido() {
+  if (finalizando.value || !props.carrinho.length) return
+  finalizando.value = true
+  mensagemCheckout.value = ''
+  try {
+    const resultado = await api('/pedidos', {
+      method: 'POST',
+      body: {
+        itens: props.carrinho.map(item => ({
+          idProduto: Number(item.id),
+          quantidade: Number(item.q)
+        }))
+      }
+    })
+    limparCarrinho()
+    mensagemCheckout.value = 'Pedido realizado com sucesso!'
+    emit('pedido-finalizado', resultado)
+    setTimeout(() => emit('fechar'), 1200)
+  } catch (erro) {
+    mensagemCheckout.value = erro.message || 'Não foi possível finalizar o pedido.'
+  } finally {
+    finalizando.value = false
+  }
+}
 
 // Formata os preços.
 function formatarPreco(preco) {
@@ -329,11 +362,15 @@ function alterarQuantidade(id, quantidade) {
   padding: 13px;
 
   border: none;
-  background: var(--line, #55678A);
-  color: var(--muted, #B9C3D6);
+  background: var(--gold, #F4C20D);
+  color: var(--ink, #0D1220);
 
   font-family: 'VT323', monospace;
   font-size: 20px;
+  cursor: pointer;
+}
+.botao-finalizar:disabled {
+  opacity: .55;
   cursor: not-allowed;
 }
 </style>

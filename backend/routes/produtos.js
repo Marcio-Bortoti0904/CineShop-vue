@@ -7,12 +7,19 @@ const router = express.Router()
 const SELECT_PRODUTOS = `
   SELECT p.id, p.vendedor_id, p.nome, p.descricao, p.imagem, p.preco, p.desconto, p.estoque,
          v.nome_loja, u.nome AS nome_vendedor,
-         GROUP_CONCAT(DISTINCT cp.nome ORDER BY cp.nome SEPARATOR '||') AS categorias
+         (
+           SELECT GROUP_CONCAT(categorias_ordenadas.nome, '||')
+           FROM (
+             SELECT DISTINCT cp.nome
+             FROM produto_categoria pc
+             JOIN categoria_produto cp ON cp.id = pc.categoria_id
+             WHERE pc.produto_id = p.id
+             ORDER BY cp.nome
+           ) AS categorias_ordenadas
+         ) AS categorias
   FROM produto p
   JOIN vendedor v ON v.usuario_id = p.vendedor_id
   JOIN usuario u ON u.id = v.usuario_id
-  LEFT JOIN produto_categoria pc ON pc.produto_id = p.id
-  LEFT JOIN categoria_produto cp ON cp.id = pc.categoria_id
 `
 
 // GET /api/produtos?busca=&categoriaId=&precoMin=&precoMax=
@@ -47,9 +54,7 @@ router.get('/', async (req, res) => {
     }
 
     const [rows] = await conexao.query(
-      `${SELECT_PRODUTOS} ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
-       GROUP BY p.id, p.vendedor_id, p.nome, p.descricao, p.imagem, p.preco, p.desconto,
-                p.estoque, v.nome_loja, u.nome ORDER BY p.nome`, params)
+      `${SELECT_PRODUTOS} ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY p.nome`, params)
     res.json(rows.map(row => new Produto(row).toJSON()))
   } catch (erro) {
     console.error('Erro ao consultar produtos:', erro)
@@ -61,9 +66,7 @@ router.get('/', async (req, res) => {
 router.get('/meus', exigirVendedor, async (req, res) => {
   try {
     const [rows] = await conexao.query(
-      `${SELECT_PRODUTOS} WHERE p.vendedor_id = ?
-       GROUP BY p.id, p.vendedor_id, p.nome, p.descricao, p.imagem, p.preco, p.desconto,
-                p.estoque, v.nome_loja, u.nome ORDER BY p.nome`, [req.session.usuario.id])
+      `${SELECT_PRODUTOS} WHERE p.vendedor_id = ? ORDER BY p.nome`, [req.session.usuario.id])
     res.json(rows.map(row => new Produto(row).toJSON()))
   } catch (erro) {
     console.error('Erro ao consultar produtos do vendedor:', erro)
@@ -77,9 +80,7 @@ router.get('/:id', async (req, res) => {
   if (!Number.isInteger(id) || id < 1) return res.status(400).json({ mensagem: 'Identificador de produto inválido.' })
   try {
     const [rows] = await conexao.query(
-      `${SELECT_PRODUTOS} WHERE p.id = ?
-       GROUP BY p.id, p.vendedor_id, p.nome, p.descricao, p.imagem, p.preco, p.desconto,
-                p.estoque, v.nome_loja, u.nome`, [id])
+      `${SELECT_PRODUTOS} WHERE p.id = ?`, [id])
     if (!rows.length) return res.status(404).json({ mensagem: 'Produto não encontrado.' })
     res.json(new Produto(rows[0]).toJSON())
   } catch (erro) {
@@ -108,7 +109,7 @@ async function salvarCategorias(con, produtoId, categoriaIds) {
   await con.query('DELETE FROM produto_categoria WHERE produto_id = ?', [produtoId])
   for (const categoriaId of [...new Set(categoriaIds.map(Number))]) {
     await con.query(
-  'INSERT INTO produto_categoria (produto_id, categoria_produto_id) VALUES (?, ?)',
+  'INSERT INTO produto_categoria (produto_id, categoria_id) VALUES (?, ?)',
   [produtoId, categoriaId]
 )
   }
@@ -146,7 +147,7 @@ router.put('/:id', exigirVendedor, async (req, res) => {
   const con = await conexao.getConnection()
   try {
     await con.beginTransaction()
-    const [atual] = await con.query('SELECT id FROM produto WHERE id = ? AND vendedor_id = ? FOR UPDATE', [id, req.session.usuario.id])
+    const [atual] = await con.query('SELECT id FROM produto WHERE id = ? AND vendedor_id = ?', [id, req.session.usuario.id])
     if (!atual.length) {
       await con.rollback()
       return res.status(404).json({ mensagem: 'Produto não encontrado na sua loja.' })
@@ -177,7 +178,7 @@ router.delete('/:id', exigirVendedor, async (req, res) => {
     if (!result.affectedRows) return res.status(404).json({ mensagem: 'Produto não encontrado na sua loja.' })
     res.json({ mensagem: 'Produto removido com sucesso.' })
   } catch (erro) {
-    if (erro.code === 'ER_ROW_IS_REFERENCED_2') return res.status(409).json({ mensagem: 'Este produto possui pedidos e não pode ser removido.' })
+    if (erro.code === 'SQLITE_CONSTRAINT_FOREIGNKEY' || String(erro.message).includes('FOREIGN KEY constraint failed')) return res.status(409).json({ mensagem: 'Este produto possui pedidos e não pode ser removido.' })
     console.error('Erro ao remover produto:', erro)
     res.status(500).json({ mensagem: 'Não foi possível remover o produto.' })
   }

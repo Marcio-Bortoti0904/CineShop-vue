@@ -1,4 +1,3 @@
-
 <template>
   <main class="conteudo-filmes">
     <section ref="player" class="player-container">

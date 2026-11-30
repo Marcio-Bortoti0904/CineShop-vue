@@ -10,7 +10,7 @@ router.get('/vendas', async (req, res) => {
     const [porProduto] = await conexao.query(
       `SELECT p.id AS pid, p.nome,
               (SELECT cp.nome FROM produto_categoria pc
-                 JOIN categoria_produto cp ON cp.id = pc.categoria_produto_id
+                 JOIN categoria_produto cp ON cp.id = pc.categoria_id
                 WHERE pc.produto_id = p.id ORDER BY cp.nome LIMIT 1) AS cat,
               SUM(ip.quantidade) AS qty, SUM(ip.quantidade * ip.preco_unitario) AS v
        FROM item_pedido ip

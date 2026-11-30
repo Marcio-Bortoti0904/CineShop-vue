@@ -31,8 +31,8 @@ router.get('/:idOutro', async (req, res) => {
     const chatId = await acharChat(conexao, req.session.usuario.id, req.params.idOutro)
     if (!chatId) return res.json([])
     const [l] = await conexao.query(
-        `SELECT id, remetente_id AS de, conteudo AS texto, data_hora AS data
-         FROM mensagem WHERE chat_id = ? ORDER BY data_hora, id`, [chatId])
+        `SELECT id, remetente_id AS de, texto, enviada_em AS data
+         FROM mensagem WHERE chat_id = ? ORDER BY enviada_em, id`, [chatId])
     res.json(l.map(item => new Mensagem(item).toJSON()))
 })
 
@@ -52,12 +52,12 @@ router.post('/:idOutro', async (req, res) => {
         await con.beginTransaction()
         let chatId = await acharChat(con, eu.id, idOutro)
         if (!chatId) {
-            const [c] = await con.query('INSERT INTO chat () VALUES ()')
+            const [c] = await con.query('INSERT INTO chat DEFAULT VALUES')
             chatId = c.insertId
             await con.query('INSERT INTO chat_participante (chat_id, usuario_id) VALUES (?, ?), (?, ?)',
                 [chatId, eu.id, chatId, idOutro])
         }
-        await con.query('INSERT INTO mensagem (chat_id, remetente_id, conteudo) VALUES (?, ?, ?)', [chatId, eu.id, texto])
+        await con.query('INSERT INTO mensagem (chat_id, remetente_id, texto) VALUES (?, ?, ?)', [chatId, eu.id, texto])
         await con.query('UPDATE chat SET data_ultima_atividade = CURRENT_TIMESTAMP WHERE id = ?', [chatId])
         await con.commit()
         res.status(201).json({ mensagem: 'Enviada.', chatId })

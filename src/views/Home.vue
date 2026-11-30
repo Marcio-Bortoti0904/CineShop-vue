@@ -1,14 +1,11 @@
 <template>
     <header>
       <Header
-      :usuario="usuario"
-      @abrirPerfil="abrirPerfilOuLogin"
-      :busca="busca"
-      :quantidade-carrinho="quantidadeCarrinho"
-      :usuario-label="usuarioLabel"
-      @atualizar-busca="busca = $event"
-      @abrir-carrinho="abrirCarrinho"
-      @abrir-perfil="abrirPerfil"
+        v-model="busca"
+        :usuario="usuario"
+        :quantidade-carrinho="quantidadeCarrinho"
+        @abrir-perfil="abrirPerfilOuLogin"
+        @abrir-carrinho="carrinhoAberto = true"
       />
       <div
   v-if="modalAberto"
@@ -37,90 +34,116 @@
     <!-- CONTEÚDO -->
      <main class="conteudo-filmes">
       <section class="conteudo" id="streaming">
-      <h1>➣ Filmes de ação:</h1>
+        <!-- PESQUISA -->
+        <div v-if="busca.trim()">
+          <h1>➣ Resultados da pesquisa</h1>
 
-      <div ref="listaFilmes" class="filmes">
-        <PassadorHorizontal>
-          <FilmeCard
-          v-for="filme in acao"
-          :key="filme.id"
-          :filme="filme"
-          />
-        </PassadorHorizontal>
-      </div>
-
-      <h1>➣ Séries para maratonar</h1>
-          <div class="filmes">
+          <div v-if="!nenhumResultado" class="filmes">
             <PassadorHorizontal>
               <FilmeCard
-                v-for="filme in series"
+                v-for="filme in filmesVisiveis"
                 :key="filme.id"
                 :filme="filme"
               />
             </PassadorHorizontal>
           </div>
 
-          <h1>➣ Ficção científica</h1>
-          <div class="filmes">
+          <p v-else class="sem-resultados">
+            Nenhum filme encontrado para "{{ busca }}".
+          </p>
+        </div>
+
+      <template v-else>
+        <h1>➣ Filmes de ação:</h1>
+          <div ref="listaFilmes" class="filmes">
             <PassadorHorizontal>
               <FilmeCard
-                v-for="filme in ficcao"
-                :key="filme.id"
-                :filme="filme"
+              v-for="filme in acao"
+              :key="filme.id"
+              :filme="filme"
               />
             </PassadorHorizontal>
           </div>
 
-          <h1>➣ Animação</h1>
-          <div class="filmes">
-            <PassadorHorizontal>
-              <FilmeCard
-                v-for="filme in animacoes"
-                :key="filme.id"
-                :filme="filme"
-              />
-            </PassadorHorizontal>
-          </div>
+          <h1>➣ Séries para maratonar</h1>
+              <div class="filmes">
+                <PassadorHorizontal>
+                  <FilmeCard
+                    v-for="filme in series"
+                    :key="filme.id"
+                    :filme="filme"
+                  />
+                </PassadorHorizontal>
+              </div>
 
-          <h1>➣ Terror e suspense</h1>
-          <div class="filmes">
-            <PassadorHorizontal>
-              <FilmeCard
-                v-for="filme in terror"
-                :key="filme.id"
-                :filme="filme"
-              />
-            </PassadorHorizontal>
-          </div>
+              <h1>➣ Ficção científica</h1>
+              <div class="filmes">
+                <PassadorHorizontal>
+                  <FilmeCard
+                    v-for="filme in ficcao"
+                    :key="filme.id"
+                    :filme="filme"
+                  />
+                </PassadorHorizontal>
+              </div>
 
-          <h1>➣ Drama</h1>
-          <div class="filmes">
-            <PassadorHorizontal>
-              <FilmeCard
-                v-for="filme in drama"
-                :key="filme.id"
-                :filme="filme"
-              />
-            </PassadorHorizontal>
-          </div>
+              <h1>➣ Animação</h1>
+              <div class="filmes">
+                <PassadorHorizontal>
+                  <FilmeCard
+                    v-for="filme in animacoes"
+                    :key="filme.id"
+                    :filme="filme"
+                  />
+                </PassadorHorizontal>
+              </div>
 
-          <h1>➣ Romance</h1>
-          <div class="filmes">
-            <PassadorHorizontal>
-              <FilmeCard
-                v-for="filme in romance"
-                :key="filme.id"
-                :filme="filme"
-              />
-            </PassadorHorizontal>
-          </div>
-    </section>
+              <h1>➣ Terror e suspense</h1>
+              <div class="filmes">
+                <PassadorHorizontal>
+                  <FilmeCard
+                    v-for="filme in terror"
+                    :key="filme.id"
+                    :filme="filme"
+                  />
+                </PassadorHorizontal>
+              </div>
 
-    <section class="conteudo" id="produtos">
-      <h2>➣ Games: </h2>
+              <h1>➣ Drama</h1>
+              <div class="filmes">
+                <PassadorHorizontal>
+                  <FilmeCard
+                    v-for="filme in drama"
+                    :key="filme.id"
+                    :filme="filme"
+                  />
+                </PassadorHorizontal>
+              </div>
 
-      <!-- Os produtos poderão ser adicionados aqui depois. -->
-    </section>
+              <h1>➣ Romance</h1>
+              <div class="filmes">
+                <PassadorHorizontal>
+                  <FilmeCard
+                    v-for="filme in romance"
+                    :key="filme.id"
+                    :filme="filme"
+                  />
+                </PassadorHorizontal>
+              </div>
+              <section class="conteudo" id="produtos">
+                <h2>➣ Games: </h2>
+                <PassadorHorizontal>
+                  <ProdutoCard
+                    @adicionar="adicionarAoCarrinho"
+                    v-for="produto in produtosFiltrados"
+                    :key="produto.id"
+                    :produto="produto"
+                  />
+                </PassadorHorizontal> 
+                <!-- Os produtos poderão ser adicionados aqui depois. -->
+              </section>
+            </template>
+        </section>
 </main>
 <Carrinho
     :aberto="carrinhoAberto"
@@ -171,6 +194,7 @@ import Mascote from '../components/mascote/Mascote.vue'
 import Login_perfil from './Login_perfil.vue'
 import FilmeCard from '../components/card/Filmecard.vue'
 import Carrinho from '../components/PixelShop/Carrinho.vue'
+import ProdutoCard from '../components/card/Produtocard.vue'
 
 onMounted(() => {
   document.title = 'CineShop - Página inicial'
